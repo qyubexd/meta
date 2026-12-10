@@ -62,11 +62,12 @@ func (b *Bot) mentioned(m *discordgo.Message) bool {
 }
 
 // replyContext returns the message the user replied to, if there is one. The
-// gateway usually includes it, but sometimes we have to fetch it ourselves.
+// gateway usually includes it, but sometimes it is missing or has no content,
+// so we also try fetching it from Discord.
 func (b *Bot) replyContext(s *discordgo.Session, m *discordgo.MessageCreate) *ai.ReplyContext {
 	ref := m.ReferencedMessage
 
-	if ref == nil {
+	if ref == nil || strings.TrimSpace(ref.Content) == "" {
 		if m.MessageReference == nil || m.MessageReference.MessageID == "" {
 			return nil
 		}
@@ -81,8 +82,11 @@ func (b *Bot) replyContext(s *discordgo.Session, m *discordgo.MessageCreate) *ai
 
 	content := strings.TrimSpace(ref.Content)
 	if content == "" || ref.Author == nil {
+		log.Printf("reply detected but no readable content; check Message Content Intent and Read Message History")
 		return nil
 	}
+
+	log.Printf("using reply context from %s (%d characters)", ref.Author.Username, len([]rune(content)))
 
 	return &ai.ReplyContext{
 		Author:  ref.Author.Username,

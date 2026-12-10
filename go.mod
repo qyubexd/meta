@@ -5,6 +5,7 @@ go 1.23.2
 require (
 	github.com/bwmarrin/discordgo v0.29.0
 	github.com/conneroisu/groq-go v0.9.5
+	github.com/joho/godotenv v1.5.1
 )
 
 require (
