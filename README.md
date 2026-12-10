@@ -18,10 +18,23 @@ Mention the bot (`@YourBot why is the sky blue?`) in any channel it can read.
 The mention is removed and the rest of the message is sent to Groq; the generated
 answer is posted as a reply. Mention the bot with no text to get a greeting.
 
+If you also reply to another message while pinging the bot, that message is sent
+to Groq as context. The bot is stateless: it never stores or sends previous
+conversation history.
+
 Optional environment variables:
 
 - `GROQ_MODEL` — model to use (default `openai/gpt-oss-20b`)
 - `PORT` — health-check port (default `8080`)
 
-The bot also serves a health check at `http://localhost:8080/` (override with `PORT`).
+## Project layout
+
+```
+cmd/api/           entry point and startup wiring
+internal/ai/       Groq client and prompt construction
+internal/bot/      Discord connection, event handling, message helpers
+internal/config/   environment configuration
+internal/health/   HTTP health check
+```
+
 
