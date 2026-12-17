@@ -25,12 +25,20 @@ func New(token string, aiClient *ai.Client) (*Bot, error) {
 		ai:      aiClient,
 	}
 	session.AddHandler(b.onMessageCreate)
+	session.AddHandler(b.onInteractionCreate)
 
 	return b, nil
 }
 
 func (b *Bot) Start() error {
-	return b.session.Open()
+	if err := b.session.Open(); err != nil {
+		return err
+	}
+	if err := b.registerCommands(); err != nil {
+		_ = b.session.Close()
+		return err
+	}
+	return nil
 }
 
 func (b *Bot) Close() error {
